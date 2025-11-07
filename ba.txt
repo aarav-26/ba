@@ -1,0 +1,160 @@
+exp4-----------------------------------------------------------------------------------------------------
+
+# Install necessary packages (only run once)
+install.packages("ggplot2")
+install.packages("kernlab")
+install.packages("ggfortify")
+
+# Load libraries
+library(ggplot2)
+library(kernlab)
+library(ggfortify)
+
+
+# Load dataset
+data(mtcars)
+
+# Standardize the data (mean = 0, sd = 1)
+df <- scale(mtcars)
+
+# View first few rows
+head(df)
+
+# Perform PCA
+pca_result <- prcomp(df, scale. = TRUE)
+
+# View PCA summary (variance explained by each PC)
+summary(pca_result)
+
+# PCA Biplot visualization
+autoplot(pca_result, data = as.data.frame(df),
+         loadings = TRUE,
+         loadings.label = TRUE,
+         loadings.colour = "blue",
+         loadings.label.size = 4,
+         main = "PCA Biplot - mtcars (Enhanced)")
+
+# Perform Kernel PCA using RBF kernel
+kpca_result <- kpca(~., data = as.data.frame(df), kernel = "rbfdot")
+
+# Extract first two components
+kpca_df <- as.data.frame(rotated(kpca_result))
+kpca_df$Car <- rownames(df)
+
+ggplot(kpca_df, aes(x = V1, y = V2, label = Car)) +
+  geom_point(color = "steelblue", size = 3) +
+  geom_text(vjust = -0.5, size = 3) +
+  theme_minimal() +
+  labs(title = "Kernel PCA (First 2 Components) - mtcars", x = "PC1", y = "PC2")
+
+# Perform SVD
+svd_result <- svd(df)
+
+# Display singular values
+print(svd_result$d)
+
+# Prepare first two left singular vectors
+svd_df <- data.frame(U1 = svd_result$u[,1],
+                     U2 = svd_result$u[,2],
+                     Car = rownames(df))
+
+# Plot SVD components
+ggplot(svd_df, aes(x = U1, y = U2, label = Car)) +
+  geom_point(color = "darkgreen", size = 3) +
+  geom_text(vjust = -0.5, size = 3) +
+  theme_minimal() +
+  labs(title = "SVD Components - mtcars", x = "U1", y = "U2")
+
+exp6---------------------------------------------------------------------------------------------
+# Load the built-in iris dataset
+data(iris)
+
+# View the first few rows
+head(iris)
+
+
+# Select only numeric columns
+df <- iris[, -5]  # Exclude Species column
+
+# View structure
+str(df)
+
+
+# Compute correlation matrix
+cor_matrix <- cor(df)
+
+# Display correlation matrix
+print(cor_matrix)
+
+# Bivariate scatterplot with species color coding
+plot(df$Sepal.Length, df$Petal.Length,
+     col = iris$Species,
+     main = "Bivariate Analysis: Sepal Length vs Petal Length",
+     xlab = "Sepal Length",
+     ylab = "Petal Length",
+     pch = 19)
+
+# Add legend
+legend("topleft", legend = levels(iris$Species), col = 1:3, pch = 19)
+
+# Perform MANOVA test
+fit <- manova(cbind(Sepal.Length, Sepal.Width, Petal.Length, Petal.Width) ~ Species, data = iris)
+
+# Display MANOVA summary
+summary(fit)
+
+# Detailed ANOVA for each variable
+summary.aov(fit)
+
+exp7--------------------------------------------------------------------------------------------------------
+
+# Install ggplot2 (run once if not installed)
+install.packages("ggplot2")
+
+# Load ggplot2 library
+library(ggplot2)
+
+# Load the built-in airquality dataset
+data(airquality)
+
+# Remove missing values
+df <- na.omit(airquality)
+
+# View the first few rows
+head(df)
+
+# Boxplot for Ozone
+boxplot(df$Ozone,
+        main = "Boxplot of Ozone Levels",
+        col = "orange",
+        ylab = "Ozone (ppb)")
+
+# Density plot for Wind speed
+plot(density(df$Wind),
+     main = "Density Plot of Wind Speed",
+     col = "darkgreen",
+     lwd = 2,
+     xlab = "Wind Speed (mph)")
+
+# Count how many observations exist for each month
+month_count <- table(df$Month)
+
+# Bar chart for month-wise distribution
+barplot(month_count,
+        main = "Barplot of Monthly Observations",
+        col = c("red", "blue", "green", "purple", "cyan"),
+        names.arg = c("May", "June", "July", "August", "September"),
+        ylab = "Number of Observations")
+        
+        
+# Scatter plot with ggplot2
+ggplot(df, aes(x = Temp, y = Ozone, color = factor(Month))) +
+  geom_point(size = 3) +
+  theme_minimal() +
+  labs(title = "Scatter Plot: Ozone vs Temperature by Month",
+       x = "Temperature (°F)",
+       y = "Ozone (ppb)",
+       color = "Month")
+
+
+
